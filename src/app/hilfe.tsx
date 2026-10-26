@@ -1,19 +1,38 @@
+import { router } from "expo-router";
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
+import { Knopf } from "@/components/knopf";
 import { Platzhalter } from "@/components/platzhalter";
 import { abstand, farben } from "@/theme";
 
 export default function Hilfe() {
+  const [status, setStatus] = useState<"offen" | "shuttle" | "personal">("offen");
+
+  if (status !== "offen") {
+    return (
+      <ScrollView contentContainerStyle={styles.inhalt}>
+        <Text style={styles.titel} accessibilityLiveRegion="polite">
+          {status === "shuttle" ? "Shuttle ist unterwegs" : "Personal ist informiert"}
+        </Text>
+        <Platzhalter label="Dein Standort auf der Karte" hoehe={160} />
+        <Text style={styles.text}>Ankunft in ca. 6 Minuten.</Text>
+        <Text style={styles.klein}>Du erhältst eine Nachricht, sobald jemand da ist.</Text>
+        <Knopf label="Fertig" haupt onPress={() => router.back()} />
+      </ScrollView>
+    );
+  }
+
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.inhalt}
     >
-      <Text style={styles.titel}>Hilfe rufen</Text>
-      <Platzhalter label="Button «Shuttle bestellen» mit Wartezeit" hoehe={100} />
-      <Platzhalter label="Personal benachrichtigen / Nachricht schreiben" hoehe={100} />
-      <Text style={styles.text}>Zweck: Shuttle oder Personal anfordern</Text>
-      <Text style={styles.text}>Hauptaktion: «Shuttle bestellen»</Text>
-      <Text style={styles.text}>Weg zurück: «Abbrechen» zum letzten Screen</Text>
+      <Text style={styles.titel}>Wobei brauchst du Hilfe?</Text>
+      <Text style={styles.klein}>Aktuelle Wartezeit Shuttle: ca. 6 Min</Text>
+
+      <Knopf label="Shuttle bestellen" haupt onPress={() => setStatus("shuttle")} />
+      <Knopf label="Personal benachrichtigen" onPress={() => setStatus("personal")} />
+      <Knopf label="Abbrechen" onPress={() => router.back()} />
     </ScrollView>
   );
 }
@@ -22,4 +41,5 @@ const styles = StyleSheet.create({
   inhalt: { padding: abstand.m, gap: abstand.m },
   titel: { fontSize: 20, fontWeight: "700", color: farben.text },
   text: { fontSize: 16, color: farben.text },
+  klein: { fontSize: 14, color: farben.textSekundaer },
 });
