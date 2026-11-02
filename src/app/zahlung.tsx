@@ -1,45 +1,73 @@
-import { router } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
-import { useBesuch } from "@/components/besuch-context";
+import { Feld } from "@/components/feld";
 import { Auswahl, Knopf } from "@/components/knopf";
-import { bezahlArten, ticketArten } from "@/daten";
+import { PrimaerButton } from "@/components/primaer-button";
+import { bezahlArten } from "@/daten/zoo";
 import { abstand, farben } from "@/theme";
 
 export default function Zahlung() {
-  const { anzahl } = useBesuch();
+  const router = useRouter();
+  // Werte von der vorigen Seite (Parameter sind immer Text)
+  const { total = "0", personen = "0" } = useLocalSearchParams<{ total: string; personen: string }>();
+
+  const [email, setEmail] = useState("");
   const [art, setArt] = useState<string | null>(null);
-  const gewaehlt = ticketArten.filter((t) => (anzahl[t.id] ?? 0) > 0);
-  const total = gewaehlt.reduce((s, t) => s + anzahl[t.id] * t.preis, 0);
+
+  // Fehler erst zeigen, wenn etwas eingegeben wurde
+  const emailGueltig = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const fehler =
+    email.length > 0 && !emailGueltig
+      ? "Bitte eine E-Mail-Adresse mit @ und Endung eingeben, z. B. name@beispiel.ch."
+      : undefined;
+  const bereit = emailGueltig && art !== null;
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.inhalt}
+      keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.titel}>Bezahlen</Text>
+      <Text style={styles.text}>
+        {personen} {personen === "1" ? "Ticket" : "Tickets"}
+      </Text>
+      <Text style={styles.betrag}>Zu bezahlen: CHF {total}.–</Text>
 
-      {gewaehlt.length === 0 ? (
-        <Text style={styles.klein}>Noch keine Tickets gewählt.</Text>
-      ) : (
-        gewaehlt.map((t) => (
-          <Text key={t.id} style={styles.text}>
-            {anzahl[t.id]} × {t.label}
-          </Text>
-        ))
-      )}
-      <Text style={styles.fett}>Total CHF {total}.–</Text>
+      <Feld
+        label="E-Mail für das Ticket"
+        placeholder="name@beispiel.ch"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        value={email}
+        onChangeText={setEmail}
+        fehler={fehler}
+      />
 
-      <Text style={styles.klein}>Bezahlart</Text>
+      <Text style={styles.label}>Bezahlart</Text>
       {bezahlArten.map((b) => (
         <Auswahl key={b} label={b} aktiv={art === b} onPress={() => setArt(b)} />
       ))}
 
-      <Knopf
-        label="Jetzt bezahlen"
-        haupt
-        deaktiviert={!art}
-        onPress={() => router.replace("/ticket-qr")}
+      <Text style={styles.hinweis}>
+        {bereit
+          ? "Alles bereit."
+          : !emailGueltig
+            ? "Gib zuerst deine E-Mail ein."
+            : "Wähle noch eine Bezahlart."}
+      </Text>
+
+      <PrimaerButton
+        titel={`CHF ${total}.– bezahlen`}
+        deaktiviert={!bereit}
+        onPress={() =>
+          router.replace({
+            pathname: "/ticket-qr",
+            params: { email: email.trim(), total, personen, art: art ?? "" },
+          })
+        }
       />
       <Knopf label="Abbrechen" onPress={() => router.back()} />
     </ScrollView>
@@ -48,8 +76,8 @@ export default function Zahlung() {
 
 const styles = StyleSheet.create({
   inhalt: { padding: abstand.m, gap: abstand.m },
-  titel: { fontSize: 20, fontWeight: "700", color: farben.text },
-  text: { fontSize: 16, color: farben.text },
-  klein: { fontSize: 14, color: farben.textSekundaer },
-  fett: { fontSize: 18, fontWeight: "700", color: farben.text },
+  text: { fontSize: 16, color: farben.textSekundaer },
+  betrag: { fontSize: 20, fontWeight: "700", color: farben.text },
+  label: { fontSize: 14, fontWeight: "700", color: farben.text },
+  hinweis: { fontSize: 14, color: farben.textSekundaer },
 });

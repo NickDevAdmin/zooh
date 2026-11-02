@@ -1,13 +1,16 @@
 // H1: Profil ohne Hilfe einrichten
-import { router } from "expo-router";
+import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useBesuch } from "@/components/besuch-context";
 import { Auswahl, Knopf } from "@/components/knopf";
-import { beduerfnisListe } from "@/daten";
+import { PrimaerButton } from "@/components/primaer-button";
+import { beduerfnisListe } from "@/daten/zoo";
 import { abstand, farben } from "@/theme";
 
 export default function Beduerfnisse() {
+  const router = useRouter();
   const { beduerfnisse, toggleBeduerfnis } = useBesuch();
+  const anzahl = beduerfnisse.length;
 
   return (
     <ScrollView
@@ -15,7 +18,7 @@ export default function Beduerfnisse() {
       contentContainerStyle={styles.inhalt}
     >
       <Text style={styles.titel}>Was brauchst du für deinen Besuch?</Text>
-      <Text style={styles.text}>Mehrfachauswahl möglich. Später im Profil änderbar.</Text>
+      <Text style={styles.text}>Tippe alles an, was passt. Später im Profil änderbar.</Text>
 
       <View style={styles.raster}>
         {beduerfnisListe.map((b) => (
@@ -30,10 +33,13 @@ export default function Beduerfnisse() {
         ))}
       </View>
 
-      <Knopf
-        label="Weiter"
-        haupt
-        deaktiviert={beduerfnisse.length === 0}
+      <Text style={styles.feedback} accessibilityLiveRegion="polite">
+        {anzahl > 0 ? `${anzahl} ausgewählt` : "Noch nichts ausgewählt"}
+      </Text>
+
+      <PrimaerButton
+        titel="Weiter zu den Tickets"
+        deaktiviert={anzahl === 0}
         onPress={() => router.push("/tickets")}
       />
       <Knopf label="Überspringen" onPress={() => router.push("/tickets")} />
@@ -45,6 +51,7 @@ const styles = StyleSheet.create({
   inhalt: { padding: abstand.m, gap: abstand.m },
   titel: { fontSize: 20, fontWeight: "700", color: farben.text },
   text: { fontSize: 16, color: farben.textSekundaer },
+  feedback: { fontSize: 14, color: farben.text },
   raster: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -abstand.s / 2 },
   zelle: { width: "50%", padding: abstand.s / 2 },
 });

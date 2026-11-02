@@ -1,105 +1,62 @@
-import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useBesuch } from "@/components/besuch-context";
-import { Knopf } from "@/components/knopf";
-import { ticketArten } from "@/daten";
+import { PrimaerButton } from "@/components/primaer-button";
+import { Zaehler } from "@/components/zaehler";
+import { ticketArten } from "@/daten/zoo";
 import { abstand, farben } from "@/theme";
 
 export default function Tickets() {
+  const router = useRouter();
+  // Gespeichert wird nur, was die Person eingibt: die Anzahl pro Ticketart.
   const { anzahl, setAnzahl } = useBesuch();
+
+  // Total und Anzahl Personen werden bei jedem Rendern abgeleitet – kein eigener State.
   const total = ticketArten.reduce((s, t) => s + (anzahl[t.id] ?? 0) * t.preis, 0);
-  const stueck = ticketArten.reduce((s, t) => s + (anzahl[t.id] ?? 0), 0);
+  const personen = ticketArten.reduce((s, t) => s + (anzahl[t.id] ?? 0), 0);
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.inhalt}
     >
-      <Text style={styles.titel}>Tickets für heute</Text>
+      <Text style={styles.titel}>Wie viele Tickets brauchst du heute?</Text>
 
-      {ticketArten.map((t) => {
-        const n = anzahl[t.id] ?? 0;
-        return (
-          <View key={t.id} style={styles.zeile}>
-            <View style={styles.zeileText}>
-              <Text style={styles.text}>{t.label}</Text>
-              <Text style={styles.klein}>{t.preis === 0 ? "gratis" : `CHF ${t.preis}.–`}</Text>
-            </View>
-            <Zaehler
-              label={t.label}
-              wert={n}
-              minus={() => setAnzahl(t.id, n - 1)}
-              plus={() => setAnzahl(t.id, n + 1)}
-            />
-          </View>
-        );
-      })}
+      {ticketArten.map((t) => (
+        <Zaehler
+          key={t.id}
+          label={t.label}
+          hinweis={t.preis === 0 ? "gratis" : `CHF ${t.preis}.– pro Person`}
+          wert={anzahl[t.id] ?? 0}
+          onChange={(neu) => setAnzahl(t.id, neu)}
+        />
+      ))}
 
-      <View style={styles.total}>
-        <Text style={styles.text}>Total</Text>
-        <Text style={styles.fett}>CHF {total}.–</Text>
+      <View style={styles.total} accessibilityLiveRegion="polite">
+        <Text style={styles.text}>
+          {personen > 0 ? `${personen} ${personen === 1 ? "Person" : "Personen"}` : "Noch keine Tickets"}
+        </Text>
+        <Text style={styles.betrag}>Total: CHF {total}.–</Text>
       </View>
 
-      <Knopf
-        label="Weiter"
-        haupt
-        deaktiviert={stueck === 0}
-        onPress={() => router.push("/zahlung")}
+      <PrimaerButton
+        titel="Weiter zur Zahlung"
+        deaktiviert={personen === 0}
+        onPress={() =>
+          router.push({
+            pathname: "/zahlung",
+            params: { total: String(total), personen: String(personen) },
+          })
+        }
       />
     </ScrollView>
-  );
-}
-
-function Zaehler(props: { label: string; wert: number; minus: () => void; plus: () => void }) {
-  return (
-    <View style={styles.zaehler}>
-      <Pressable
-        onPress={props.minus}
-        accessibilityRole="button"
-        accessibilityLabel={`${props.label} weniger`}
-        style={styles.rund}
-      >
-        <Text style={styles.fett}>−</Text>
-      </Pressable>
-      <Text style={styles.zahl} accessibilityLabel={`${props.wert} ${props.label}`}>
-        {props.wert}
-      </Text>
-      <Pressable
-        onPress={props.plus}
-        accessibilityRole="button"
-        accessibilityLabel={`${props.label} mehr`}
-        style={styles.rund}
-      >
-        <Text style={styles.fett}>+</Text>
-      </Pressable>
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   inhalt: { padding: abstand.m, gap: abstand.m },
   titel: { fontSize: 20, fontWeight: "700", color: farben.text },
-  zeile: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: 1,
-    borderColor: farben.flaeche,
-    paddingVertical: abstand.s,
-  },
-  zeileText: { flex: 1 },
-  text: { fontSize: 16, color: farben.text },
-  klein: { fontSize: 14, color: farben.textSekundaer },
-  fett: { fontSize: 18, fontWeight: "700", color: farben.text },
-  zaehler: { flexDirection: "row", alignItems: "center", gap: abstand.s },
-  rund: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: farben.rahmen,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  zahl: { fontSize: 18, minWidth: 24, textAlign: "center", color: farben.text },
-  total: { flexDirection: "row", justifyContent: "space-between" },
+  text: { fontSize: 16, color: farben.textSekundaer },
+  total: { gap: abstand.s, marginTop: abstand.s },
+  betrag: { fontSize: 20, fontWeight: "700", color: farben.text },
 });

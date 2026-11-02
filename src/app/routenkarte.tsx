@@ -1,20 +1,25 @@
 // H3: Stufenlose Route verstehen und ihr folgen
-import { router } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useBesuch } from "@/components/besuch-context";
 import { Auswahl, Knopf } from "@/components/knopf";
 import { Platzhalter } from "@/components/platzhalter";
-import { filterListe, stationen } from "@/daten";
+import { PrimaerButton } from "@/components/primaer-button";
+import { programm } from "@/daten/programm";
+import { filterListe, stationen } from "@/daten/zoo";
 import { abstand, farben } from "@/theme";
 
 export default function Routenkarte() {
+  const router = useRouter();
   const { route } = useBesuch();
   const [filter, setFilter] = useState<string[]>(["Rampen"]);
   const [gestartet, setGestartet] = useState(false);
 
+  // Abgeleitet aus dem Filter, kein eigener State
   const nurStufenlos = filter.includes("Rampen");
   const sichtbar = stationen.filter((s) => !nurStufenlos || s.stufenlos);
+  const ausgeblendet = stationen.length - sichtbar.length;
 
   function toggle(f: string) {
     setFilter((alt) => (alt.includes(f) ? alt.filter((x) => x !== f) : [...alt, f]));
@@ -25,42 +30,64 @@ export default function Routenkarte() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.inhalt}
     >
+      <Text style={styles.klein}>Filter</Text>
       <View style={styles.chips}>
         {filterListe.map((f) => (
           <Auswahl key={f} label={f} aktiv={filter.includes(f)} onPress={() => toggle(f)} />
         ))}
       </View>
+      <Text style={styles.feedback} accessibilityLiveRegion="polite">
+        {ausgeblendet > 0
+          ? `${ausgeblendet} Station mit Treppe ausgeblendet`
+          : "Alle Stationen sichtbar"}
+      </Text>
 
       <Platzhalter
-        label={gestartet ? "Karte: Navigation läuft – nächster Stopp Elefantenpark" : "Karte des Zoos mit stufenloser Route"}
-        hoehe={220}
+        label={
+          gestartet
+            ? "Karte: Navigation läuft – nächster Stopp Elefantenpark"
+            : "Karte des Zoos mit stufenloser Route"
+        }
+        hoehe={200}
       />
 
-      <Text style={styles.klein}>Nächste Stationen</Text>
+      <Text style={styles.klein}>Nächste Stationen – antippen für Details</Text>
       {sichtbar.map((s) => (
         <Pressable
           key={s.id}
           onPress={() => router.push({ pathname: "/gehege-detail", params: { id: s.id } })}
           accessibilityRole="button"
           accessibilityLabel={`${s.name}, ${s.minuten} Minuten, Details öffnen`}
-          style={({ pressed }) => [styles.station, pressed && styles.gedrueckt]}
+          style={({ pressed }) => [styles.station, pressed ? styles.gedrueckt : null]}
         >
-          <View style={{ flex: 1 }}>
+          <View style={styles.stationText}>
             <Text style={styles.text}>
               {route.includes(s.id) ? "● " : ""}
               {s.name}
             </Text>
             <Text style={styles.klein}>
               {s.stufenlos ? "stufenlos" : "Treppe"} · {s.minuten} Min
+              {route.includes(s.id) ? " · in deiner Route" : ""}
             </Text>
           </View>
           <Text style={styles.text}>›</Text>
         </Pressable>
       ))}
 
-      <Knopf
-        label={gestartet ? "Route läuft …" : "Route starten"}
-        haupt
+      <Text style={styles.klein}>Heute im Programm</Text>
+      {programm.map((p) => (
+        <Link
+          key={p.id}
+          href={{ pathname: "/programm/[id]", params: { id: p.id } }}
+          style={styles.link}
+        >
+          {p.zeit} · {p.titel}
+        </Link>
+      ))}
+
+      <PrimaerButton
+        titel={gestartet ? "Route läuft – folge der Karte" : "Route starten"}
+        deaktiviert={gestartet}
         onPress={() => setGestartet(true)}
       />
       <Knopf label="Hilfe rufen" onPress={() => router.push("/hilfe")} />
@@ -80,7 +107,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: abstand.s,
   },
+  stationText: { flex: 1 },
   gedrueckt: { opacity: 0.7 },
   text: { fontSize: 16, color: farben.text },
   klein: { fontSize: 14, color: farben.textSekundaer },
+  feedback: { fontSize: 14, color: farben.text },
+  link: { fontSize: 16, color: farben.text, textDecorationLine: "underline", paddingVertical: abstand.s },
 });

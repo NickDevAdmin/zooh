@@ -1,23 +1,26 @@
-import { router } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { Knopf } from "@/components/knopf";
 import { Platzhalter } from "@/components/platzhalter";
+import { PrimaerButton } from "@/components/primaer-button";
 import { abstand, farben } from "@/theme";
 
 export default function Hilfe() {
+  const router = useRouter();
   const [status, setStatus] = useState<"offen" | "shuttle" | "personal">("offen");
 
   if (status !== "offen") {
     return (
       <ScrollView contentContainerStyle={styles.inhalt}>
         <Text style={styles.titel} accessibilityLiveRegion="polite">
-          {status === "shuttle" ? "Shuttle ist unterwegs" : "Personal ist informiert"}
+          {status === "shuttle" ? "✓ Shuttle ist unterwegs" : "✓ Personal ist informiert"}
         </Text>
         <Platzhalter label="Dein Standort auf der Karte" hoehe={160} />
         <Text style={styles.text}>Ankunft in ca. 6 Minuten.</Text>
         <Text style={styles.klein}>Du erhältst eine Nachricht, sobald jemand da ist.</Text>
-        <Knopf label="Fertig" haupt onPress={() => router.back()} />
+        <PrimaerButton titel="Fertig – zurück" onPress={() => router.back()} />
+        <Knopf label="Anfrage zurückziehen" onPress={() => setStatus("offen")} />
       </ScrollView>
     );
   }
@@ -30,7 +33,7 @@ export default function Hilfe() {
       <Text style={styles.titel}>Wobei brauchst du Hilfe?</Text>
       <Text style={styles.klein}>Aktuelle Wartezeit Shuttle: ca. 6 Min</Text>
 
-      <Knopf label="Shuttle bestellen" haupt onPress={() => setStatus("shuttle")} />
+      <PrimaerButton titel="Shuttle bestellen" onPress={() => setStatus("shuttle")} />
       <Knopf label="Personal benachrichtigen" onPress={() => setStatus("personal")} />
       <Knopf label="Abbrechen" onPress={() => router.back()} />
     </ScrollView>
