@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { useBesuch } from "@/components/besuch-context";
-import { Knopf } from "@/components/knopf";
+import { HilfeKnopf, Knopf } from "@/components/knopf";
 import { Platzhalter } from "@/components/platzhalter";
 import { PrimaerButton } from "@/components/primaer-button";
 import { stationen } from "@/daten/zoo";
@@ -41,7 +41,10 @@ export default function GehegeDetail() {
           router.back();
         }}
       />
-      <Knopf label="Hilfe rufen" onPress={() => router.push("/hilfe")} />
+      {/* 7.1 Befund 7: Hilfe rot und gut sichtbar */}
+      <HilfeKnopf onPress={() => router.push("/hilfe")} />
+      {/* 7.1 Befund 2: sichtbarer Weg zurück */}
+      <Knopf label="← Zurück zur Karte" onPress={() => router.back()} />
     </ScrollView>
   );
 }

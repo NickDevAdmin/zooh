@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { abstand, farben } from "@/theme";
 
 type Props = {
@@ -6,24 +6,46 @@ type Props = {
   onPress: () => void;
   haupt?: boolean; // genau eine Hauptaktion pro Screen
   deaktiviert?: boolean;
+  pfeil?: boolean; // 7.1 Befund 6: Links als Button mit Pfeil
+  hinweis?: string;
 };
 
-export function Knopf({ label, onPress, haupt = false, deaktiviert = false }: Props) {
+export function Knopf({ label, onPress, haupt = false, deaktiviert = false, pfeil = false, hinweis }: Props) {
   return (
     <Pressable
       onPress={onPress}
       disabled={deaktiviert}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={hinweis ? `${label}, ${hinweis}` : label}
       accessibilityState={{ disabled: deaktiviert }}
       style={({ pressed }) => [
         styles.basis,
         haupt ? styles.haupt : styles.neben,
+        pfeil ? styles.mitPfeil : null,
         deaktiviert && styles.deaktiviert,
         pressed && styles.gedrueckt,
       ]}
     >
-      <Text style={[styles.text, haupt && styles.hauptText]}>{label}</Text>
+      <View style={pfeil ? styles.pfeilText : null}>
+        <Text style={[styles.text, haupt && styles.hauptText]}>{label}</Text>
+        {hinweis ? <Text style={styles.hinweis}>{hinweis}</Text> : null}
+      </View>
+      {pfeil ? <Text style={styles.pfeil}>›</Text> : null}
+    </Pressable>
+  );
+}
+
+// 7.1 Befund 7: Hilfe gut sichtbar in Rot, auf jedem Screen gleich
+export function HilfeKnopf({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="Hilfe rufen"
+      accessibilityHint="Shuttle oder Personal anfordern"
+      style={({ pressed }) => [styles.basis, styles.hilfe, pressed && styles.gedrueckt]}
+    >
+      <Text style={styles.hilfeText}>! Hilfe rufen</Text>
     </Pressable>
   );
 }
@@ -72,6 +94,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: farben.rahmen,
   },
+  mitPfeil: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: abstand.s,
+  },
+  pfeilText: { flex: 1, alignItems: "flex-start" },
+  pfeil: { fontSize: 24, color: farben.text, marginLeft: abstand.s },
+  hilfe: { backgroundColor: farben.fehler },
+  hilfeText: { fontSize: 16, color: farben.primaerText, fontWeight: "700" },
   deaktiviert: { opacity: 0.4 },
   gedrueckt: { opacity: 0.7 },
   text: { fontSize: 16, color: farben.text },

@@ -30,12 +30,12 @@ export default function Hilfe() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.inhalt}
     >
-      <Text style={styles.titel}>Wobei brauchst du Hilfe?</Text>
+      <Text style={[styles.titel, styles.rot]}>Wobei brauchst du Hilfe?</Text>
       <Text style={styles.klein}>Aktuelle Wartezeit Shuttle: ca. 6 Min</Text>
 
       <PrimaerButton titel="Shuttle bestellen" onPress={() => setStatus("shuttle")} />
       <Knopf label="Personal benachrichtigen" onPress={() => setStatus("personal")} />
-      <Knopf label="Abbrechen" onPress={() => router.back()} />
+      <Knopf label="← Abbrechen, zurück" onPress={() => router.back()} />
     </ScrollView>
   );
 }
@@ -43,6 +43,7 @@ export default function Hilfe() {
 const styles = StyleSheet.create({
   inhalt: { padding: abstand.m, gap: abstand.m },
   titel: { fontSize: 20, fontWeight: "700", color: farben.text },
+  rot: { color: farben.fehler },
   text: { fontSize: 16, color: farben.text },
   klein: { fontSize: 14, color: farben.textSekundaer },
 });

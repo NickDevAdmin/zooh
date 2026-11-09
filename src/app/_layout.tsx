@@ -6,7 +6,8 @@ import { BesuchProvider } from "@/components/besuch-context";
 export default function RootLayout() {
   return (
     <BesuchProvider>
-      <Stack screenOptions={{ headerBackTitle: "Zurück" }}>
+      {/* 7.1 Befund 2: Zurück-Pfeil zusätzlich mit Text, wo das System es erlaubt */}
+      <Stack screenOptions={{ headerBackTitle: "Zurück", headerBackButtonDisplayMode: "default" }}>
         <Stack.Screen name="index" options={{ title: "Zooh!" }} />
         <Stack.Screen name="beduerfnisse" options={{ title: "1 Bedürfnisse wählen" }} />
         <Stack.Screen name="tickets" options={{ title: "2 Ticketauswahl" }} />

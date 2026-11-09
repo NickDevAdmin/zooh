@@ -69,7 +69,7 @@ export default function Zahlung() {
           })
         }
       />
-      <Knopf label="Abbrechen" onPress={() => router.back()} />
+      <Knopf label="← Abbrechen, zurück zu den Tickets" onPress={() => router.back()} />
     </ScrollView>
   );
 }

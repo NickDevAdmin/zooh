@@ -1,9 +1,9 @@
 // H3: Stufenlose Route verstehen und ihr folgen
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useBesuch } from "@/components/besuch-context";
-import { Auswahl, Knopf } from "@/components/knopf";
+import { Auswahl, HilfeKnopf, Knopf } from "@/components/knopf";
 import { Platzhalter } from "@/components/platzhalter";
 import { PrimaerButton } from "@/components/primaer-button";
 import { programm } from "@/daten/programm";
@@ -75,14 +75,15 @@ export default function Routenkarte() {
       ))}
 
       <Text style={styles.klein}>Heute im Programm</Text>
+      {/* 7.1 Befund 6: Programmpunkte als Buttons mit Pfeil statt Textlinks */}
       {programm.map((p) => (
-        <Link
+        <Knopf
           key={p.id}
-          href={{ pathname: "/programm/[id]", params: { id: p.id } }}
-          style={styles.link}
-        >
-          {p.zeit} · {p.titel}
-        </Link>
+          label={p.titel}
+          hinweis={`${p.zeit} Uhr · ${p.stufenlos ? "stufenlos" : "Treppe"}`}
+          pfeil
+          onPress={() => router.push({ pathname: "/programm/[id]", params: { id: p.id } })}
+        />
       ))}
 
       <PrimaerButton
@@ -90,7 +91,10 @@ export default function Routenkarte() {
         deaktiviert={gestartet}
         onPress={() => setGestartet(true)}
       />
-      <Knopf label="Hilfe rufen" onPress={() => router.push("/hilfe")} />
+      {/* 7.1 Befund 7: Hilfe rot und gut sichtbar */}
+      <HilfeKnopf onPress={() => router.push("/hilfe")} />
+      {/* 7.1 Befund 2: klarer Weg hinaus */}
+      <Knopf label="Zur Startseite" onPress={() => router.dismissAll()} />
     </ScrollView>
   );
 }
@@ -112,5 +116,4 @@ const styles = StyleSheet.create({
   text: { fontSize: 16, color: farben.text },
   klein: { fontSize: 14, color: farben.textSekundaer },
   feedback: { fontSize: 14, color: farben.text },
-  link: { fontSize: 16, color: farben.text, textDecorationLine: "underline", paddingVertical: abstand.s },
 });

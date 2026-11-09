@@ -43,6 +43,8 @@ export default function Beduerfnisse() {
         onPress={() => router.push("/tickets")}
       />
       <Knopf label="Überspringen" onPress={() => router.push("/tickets")} />
+      {/* 7.1 Befund 2: sichtbarer Weg zurück zusätzlich zum Pfeil oben */}
+      <Knopf label="← Zurück zum Start" onPress={() => router.back()} />
     </ScrollView>
   );
 }
@@ -52,6 +54,7 @@ const styles = StyleSheet.create({
   titel: { fontSize: 20, fontWeight: "700", color: farben.text },
   text: { fontSize: 16, color: farben.textSekundaer },
   feedback: { fontSize: 14, color: farben.text },
-  raster: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -abstand.s / 2 },
-  zelle: { width: "50%", padding: abstand.s / 2 },
+  // 7.1 Befund 1: Kacheln untereinander statt nebeneinander
+  raster: { gap: abstand.s },
+  zelle: { width: "100%" },
 });

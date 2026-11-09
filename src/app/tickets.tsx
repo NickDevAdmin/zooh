@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useBesuch } from "@/components/besuch-context";
+import { Knopf } from "@/components/knopf";
 import { PrimaerButton } from "@/components/primaer-button";
 import { Zaehler } from "@/components/zaehler";
 import { ticketArten } from "@/daten/zoo";
@@ -14,6 +15,9 @@ export default function Tickets() {
   // Total und Anzahl Personen werden bei jedem Rendern abgeleitet – kein eigener State.
   const total = ticketArten.reduce((s, t) => s + (anzahl[t.id] ?? 0) * t.preis, 0);
   const personen = ticketArten.reduce((s, t) => s + (anzahl[t.id] ?? 0), 0);
+  // 7.1 Befund 4: Begleitpersonen (gratis) nur zusammen mit mind. einem bezahlten Ticket
+  const zahlende = ticketArten.reduce((s, t) => s + (t.preis > 0 ? (anzahl[t.id] ?? 0) : 0), 0);
+  const nurBegleitung = personen > 0 && zahlende === 0;
 
   return (
     <ScrollView
@@ -39,9 +43,16 @@ export default function Tickets() {
         <Text style={styles.betrag}>Total: CHF {total}.–</Text>
       </View>
 
+      {nurBegleitung ? (
+        <Text style={styles.fehler} accessibilityLiveRegion="polite">
+          Begleitpersonen sind gratis, aber nur zusammen mit mindestens einem Erwachsenen- oder
+          Kinderticket. Bitte wähle noch ein Ticket dazu.
+        </Text>
+      ) : null}
+
       <PrimaerButton
         titel="Weiter zur Zahlung"
-        deaktiviert={personen === 0}
+        deaktiviert={personen === 0 || nurBegleitung}
         onPress={() =>
           router.push({
             pathname: "/zahlung",
@@ -49,6 +60,8 @@ export default function Tickets() {
           })
         }
       />
+      {/* 7.1 Befund 2: Abbrechen sichtbar */}
+      <Knopf label="Abbrechen" onPress={() => router.back()} />
     </ScrollView>
   );
 }
@@ -59,4 +72,5 @@ const styles = StyleSheet.create({
   text: { fontSize: 16, color: farben.textSekundaer },
   total: { gap: abstand.s, marginTop: abstand.s },
   betrag: { fontSize: 20, fontWeight: "700", color: farben.text },
+  fehler: { fontSize: 14, color: farben.fehler },
 });
