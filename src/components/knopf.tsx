@@ -56,9 +56,10 @@ type AuswahlProps = {
   hinweis?: string;
   aktiv: boolean;
   onPress: () => void;
+  gross?: boolean; // 7.4 F6: grosser Titel, damit man nicht alle Untertexte lesen muss
 };
 
-export function Auswahl({ label, hinweis, aktiv, onPress }: AuswahlProps) {
+export function Auswahl({ label, hinweis, aktiv, onPress, gross = false }: AuswahlProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -71,7 +72,7 @@ export function Auswahl({ label, hinweis, aktiv, onPress }: AuswahlProps) {
         pressed && styles.gedrueckt,
       ]}
     >
-      <Text style={[styles.text, aktiv && styles.fett]}>
+      <Text style={[styles.text, gross && styles.grossText, aktiv && styles.fett]}>
         {aktiv ? "✓ " : ""}
         {label}
       </Text>
@@ -108,6 +109,7 @@ const styles = StyleSheet.create({
   text: { fontSize: 16, color: farben.text },
   hauptText: { color: farben.primaerText, fontWeight: "700" },
   fett: { fontWeight: "700" },
+  grossText: { fontSize: 19, fontWeight: "700" },
   auswahl: {
     minHeight: 48,
     minWidth: 44,

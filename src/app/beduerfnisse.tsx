@@ -36,6 +36,7 @@ export default function Beduerfnisse() {
               hinweis={b.hinweis}
               aktiv={beduerfnisse.includes(b.id)}
               onPress={() => toggleBeduerfnis(b.id)}
+              gross
             />
           </View>
         ))}
