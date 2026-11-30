@@ -18,7 +18,15 @@ export default function Beduerfnisse() {
       contentContainerStyle={styles.inhalt}
     >
       <Text style={styles.titel}>Was brauchst du für deinen Besuch?</Text>
-      <Text style={styles.text}>Tippe alles an, was passt. Später im Profil änderbar.</Text>
+      {/* 7.4 F3: Reihenfolge sichtbar machen – zuerst wählen, dann bestätigen */}
+      <View style={styles.schritte}>
+        <Text style={[styles.schritt, anzahl === 0 ? styles.schrittAktiv : null]}>
+          ① Tippe an, was auf dich zutrifft
+        </Text>
+        <Text style={[styles.schritt, anzahl > 0 ? styles.schrittAktiv : null]}>
+          ② Tippe unten auf «Weiter»
+        </Text>
+      </View>
 
       <View style={styles.raster}>
         {beduerfnisListe.map((b) => (
@@ -34,11 +42,13 @@ export default function Beduerfnisse() {
       </View>
 
       <Text style={styles.feedback} accessibilityLiveRegion="polite">
-        {anzahl > 0 ? `${anzahl} ausgewählt` : "Noch nichts ausgewählt"}
+        {anzahl > 0
+          ? `✓ ${anzahl} ausgewählt – jetzt auf «Weiter» tippen`
+          : "Noch nichts ausgewählt. Du kannst das später im Profil ändern."}
       </Text>
 
       <PrimaerButton
-        titel="Weiter zu den Tickets"
+        titel="Weiter"
         deaktiviert={anzahl === 0}
         onPress={() => router.push("/tickets")}
       />
@@ -52,7 +62,9 @@ export default function Beduerfnisse() {
 const styles = StyleSheet.create({
   inhalt: { padding: abstand.m, gap: abstand.m },
   titel: { fontSize: 20, fontWeight: "700", color: farben.text },
-  text: { fontSize: 16, color: farben.textSekundaer },
+  schritte: { gap: 4 },
+  schritt: { fontSize: 15, color: farben.textSekundaer },
+  schrittAktiv: { color: farben.text, fontWeight: "700" },
   feedback: { fontSize: 14, color: farben.text },
   // 7.1 Befund 1: Kacheln untereinander statt nebeneinander
   raster: { gap: abstand.s },
