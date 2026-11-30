@@ -21,6 +21,11 @@ export default function Routenkarte() {
   const sichtbar = stationen.filter((s) => !nurStufenlos || s.stufenlos);
   const ausgeblendet = stationen.length - sichtbar.length;
 
+  // 7.4 F5: Gesamtdauer der eigenen Route, abgeleitet aus den Stationen in der Route
+  const inRoute = stationen.filter((s) => route.includes(s.id));
+  const gesamtMinuten = inRoute.reduce((summe, s) => summe + s.minuten, 0);
+  const routeStufenlos = inRoute.every((s) => s.stufenlos);
+
   function toggle(f: string) {
     setFilter((alt) => (alt.includes(f) ? alt.filter((x) => x !== f) : [...alt, f]));
   }
@@ -50,6 +55,15 @@ export default function Routenkarte() {
         }
         hoehe={200}
       />
+
+      {/* 7.4 F5: Wie lange dauert der ganze Weg? */}
+      <View style={styles.dauerBox} accessibilityLiveRegion="polite">
+        <Text style={styles.dauerTitel}>Deine Route: ca. {gesamtMinuten} Minuten</Text>
+        <Text style={styles.klein}>
+          {inRoute.length} {inRoute.length === 1 ? "Station" : "Stationen"}
+          {routeStufenlos ? " · ganz stufenlos" : " · mit Treppe"} · Fahrzeit im Rollstuhl
+        </Text>
+      </View>
 
       <Text style={styles.klein}>Nächste Stationen – antippen für Details</Text>
       {sichtbar.map((s) => (
@@ -116,4 +130,12 @@ const styles = StyleSheet.create({
   text: { fontSize: 16, color: farben.text },
   klein: { fontSize: 14, color: farben.textSekundaer },
   feedback: { fontSize: 14, color: farben.text },
+  dauerBox: {
+    borderWidth: 2,
+    borderColor: farben.text,
+    borderRadius: 8,
+    padding: abstand.m,
+    gap: 4,
+  },
+  dauerTitel: { fontSize: 18, fontWeight: "700", color: farben.text },
 });
