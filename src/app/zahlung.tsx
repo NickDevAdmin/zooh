@@ -14,14 +14,31 @@ export default function Zahlung() {
 
   const [email, setEmail] = useState("");
   const [art, setArt] = useState<string | null>(null);
+  // 7.4 F2: merkt sich, ob schon einmal auf «bezahlen» getippt wurde
+  const [versucht, setVersucht] = useState(false);
 
-  // Fehler erst zeigen, wenn etwas eingegeben wurde
   const emailGueltig = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const fehler =
-    email.length > 0 && !emailGueltig
-      ? "Bitte eine E-Mail-Adresse mit @ und Endung eingeben, z. B. name@beispiel.ch."
-      : undefined;
   const bereit = emailGueltig && art !== null;
+
+  // Fehler zeigen, sobald etwas falsch eingegeben wurde oder nach dem Tipp auf «bezahlen»
+  const fehlerEmail =
+    email.length === 0 && versucht
+      ? "Bitte gib deine E-Mail ein. Dorthin schicken wir das Ticket."
+      : email.length > 0 && !emailGueltig
+        ? "Bitte eine E-Mail-Adresse mit @ und Endung eingeben, z. B. name@beispiel.ch."
+        : undefined;
+  const fehlerArt = art === null && versucht ? "Bitte wähle, wie du bezahlen möchtest." : undefined;
+
+  function bezahlen() {
+    if (!bereit) {
+      setVersucht(true);
+      return;
+    }
+    router.replace({
+      pathname: "/ticket-qr",
+      params: { email: email.trim(), total, personen, art: art ?? "" },
+    });
+  }
 
   return (
     <ScrollView
@@ -34,8 +51,10 @@ export default function Zahlung() {
       </Text>
       <Text style={styles.betrag}>Zu bezahlen: CHF {total}.–</Text>
 
+      <Text style={styles.hinweis}>* = Pflichtfeld</Text>
+
       <Feld
-        label="E-Mail für das Ticket"
+        label="E-Mail für das Ticket *"
         placeholder="name@beispiel.ch"
         keyboardType="email-address"
         autoCapitalize="none"
@@ -43,32 +62,32 @@ export default function Zahlung() {
         autoComplete="email"
         value={email}
         onChangeText={setEmail}
-        fehler={fehler}
+        fehler={fehlerEmail}
       />
 
-      <Text style={styles.label}>Bezahlart</Text>
+      <Text style={styles.label}>Bezahlart *</Text>
       {bezahlArten.map((b) => (
         <Auswahl key={b} label={b} aktiv={art === b} onPress={() => setArt(b)} />
       ))}
+      {fehlerArt ? (
+        <Text style={styles.fehler} accessibilityLiveRegion="polite">
+          {fehlerArt}
+        </Text>
+      ) : null}
 
-      <Text style={styles.hinweis}>
+      {/* 7.4 F2: Der Grund steht direkt über dem Button, nicht weiter oben */}
+      <Text style={[styles.status, bereit ? styles.bereit : null]} accessibilityLiveRegion="polite">
         {bereit
-          ? "Alles bereit."
-          : !emailGueltig
-            ? "Gib zuerst deine E-Mail ein."
-            : "Wähle noch eine Bezahlart."}
+          ? "✓ Alles bereit zum Bezahlen."
+          : !emailGueltig && art === null
+            ? "Noch offen: E-Mail und Bezahlart."
+            : !emailGueltig
+              ? "Noch offen: E-Mail."
+              : "Noch offen: Bezahlart."}
       </Text>
 
-      <PrimaerButton
-        titel={`CHF ${total}.– bezahlen`}
-        deaktiviert={!bereit}
-        onPress={() =>
-          router.replace({
-            pathname: "/ticket-qr",
-            params: { email: email.trim(), total, personen, art: art ?? "" },
-          })
-        }
-      />
+      {/* 7.4 F2: Button bleibt antippbar und zeigt beim Tippen, was fehlt */}
+      <PrimaerButton titel={`CHF ${total}.– bezahlen`} onPress={bezahlen} />
       <Knopf label="← Abbrechen, zurück zu den Tickets" onPress={() => router.back()} />
     </ScrollView>
   );
@@ -80,4 +99,7 @@ const styles = StyleSheet.create({
   betrag: { fontSize: 20, fontWeight: "700", color: farben.text },
   label: { fontSize: 14, fontWeight: "700", color: farben.text },
   hinweis: { fontSize: 14, color: farben.textSekundaer },
+  fehler: { fontSize: 14, color: farben.fehler },
+  status: { fontSize: 16, fontWeight: "700", color: farben.text },
+  bereit: { color: farben.primaer },
 });
