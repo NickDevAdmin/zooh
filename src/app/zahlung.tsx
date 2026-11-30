@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feld } from "@/components/feld";
 import { Auswahl, Knopf } from "@/components/knopf";
 import { PrimaerButton } from "@/components/primaer-button";
@@ -50,6 +50,14 @@ export default function Zahlung() {
         {personen} {personen === "1" ? "Ticket" : "Tickets"}
       </Text>
       <Text style={styles.betrag}>Zu bezahlen: CHF {total}.–</Text>
+
+      {/* 7.4 F4: Unsicherheit, ob echtes Geld abgebucht wird */}
+      <View style={styles.infoBox}>
+        <Text style={styles.infoText}>
+          Testversion: Es wird kein Geld abgebucht. In der echten App bestätigst du die Zahlung
+          danach in TWINT oder bei deiner Karte.
+        </Text>
+      </View>
 
       <Text style={styles.hinweis}>* = Pflichtfeld</Text>
 
@@ -102,4 +110,6 @@ const styles = StyleSheet.create({
   fehler: { fontSize: 14, color: farben.fehler },
   status: { fontSize: 16, fontWeight: "700", color: farben.text },
   bereit: { color: farben.primaer },
+  infoBox: { backgroundColor: farben.flaeche, borderRadius: 8, padding: abstand.m },
+  infoText: { fontSize: 14, color: farben.text },
 });
